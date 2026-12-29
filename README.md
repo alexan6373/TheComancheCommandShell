@@ -25,7 +25,9 @@ clang -g *.c -o tccsh && ./tccsh
 | `help` | Show the help page. |
 | `hello` | Print a greeting. |
 | `comanche` | Describe what the Comanche shell is |
-| `exit` | Return to your previous shell. |
+| `exit` | Exit the shell |
+| `history` | Display command history |
+| `time` | Display the current date and time |
 
 ## Try it
 

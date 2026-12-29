@@ -11,7 +11,7 @@
 
 #define MAX_INPUT 1024
 #define MAX_ARGS 64
-#define MAX_HISTORY 100
+#define MAX_HISTORY 15
 
 void print_prompt(char input[MAX_INPUT]) {
     char cwd[MAX_INPUT];
@@ -50,6 +50,7 @@ int main() {
 
     char history[MAX_HISTORY][MAX_INPUT];
     int history_size = 0;
+    bool displayed_prize_message = false;
 
     // Enabling raw mode
     struct termios original;
@@ -62,11 +63,17 @@ int main() {
     while (true) {
         input_length = 0;
         input[0] = '\0';
+        if (!displayed_prize_message && history_size == MAX_HISTORY) {
+            printf("You have typed %d commands. You unlocked a prize. Type claim to redeem it.\n", MAX_HISTORY);
+            displayed_prize_message = true;
+        }
         print_prompt(input);
         fflush(stdout);
         
         char c;
         int history_index = -1;
+        char saved_input[MAX_INPUT] = "";
+
         while (read(STDIN_FILENO, &c, 1)) {
             if (c == '\n') {
                 printf("\n");
@@ -81,15 +88,14 @@ int main() {
                     continue;
                 
                 if (seq[0] == '[' && seq[1] == 'A') {
-                    history_index++;
-                } else if (seq[0] == '[' && seq[1] == 'B') {
-                    if (history_index >= 0)
-                        history_index--;
-                    else 
+                    if (history_index >= history_size - 1)
                         continue;
-                } else if (seq[0] == '[' && seq[1] == 'C') {
+                    if (history_index == -1)
+                        strcpy(saved_input, input);
+
                     history_index++;
-                } else if (seq[0] == '[' && seq[1] == 'D') {
+                    
+                } else if (seq[0] == '[' && seq[1] == 'B') {
                     if (history_index >= 0)
                         history_index--;
                     else 
@@ -97,7 +103,7 @@ int main() {
                 }
                 
                 if (history_index == -1)
-                    input[0] = '\0';
+                    strcpy(input, saved_input);
                 else
                     strcpy(input, history[history_index]);
                 input_length = strlen(input);
@@ -211,6 +217,22 @@ int main() {
             
             printf("Today is %s, %s %d, %d. ", weekdays[local->tm_wday], months[local->tm_mon], local->tm_mday, local->tm_year + 1900);
             printf("It is currently %02d:%02d:%02d\n", local->tm_hour, local->tm_min, local->tm_sec);
+        }
+
+        if (strcmp(args[0], "uuddlrlrba") == 0) {
+            printf("+30 lives. Still no sudo perms though.\n");
+            continue;
+        }
+
+        if (strcmp(args[0], "claim") == 0) {
+            if (history_size < MAX_HISTORY)
+                printf("No prize yet.\n");
+            else if (history_size == MAX_HISTORY) {
+                printf("Here's your prize.\n");
+                sleep(1);
+                system("open 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'");
+            }
+            continue;
         }
 
         pid_t pid = fork();
