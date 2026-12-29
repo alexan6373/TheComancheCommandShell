@@ -1,0 +1,14 @@
+# Compiled executable
+tinyshell
+
+# Object files
+*.o
+
+# macOS debug symbols
+*.dSYM/
+
+# macOS metadata
+.DS_Store
+
+# Build directories
+build/
