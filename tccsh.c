@@ -11,7 +11,7 @@
 
 #define MAX_INPUT 1024
 #define MAX_ARGS 64
-#define MAX_HISTORY 15
+#define MAX_HISTORY 100
 
 void print_prompt(char input[MAX_INPUT]) {
     char cwd[MAX_INPUT];
@@ -63,9 +63,8 @@ int main() {
     while (true) {
         input_length = 0;
         input[0] = '\0';
-        if (!displayed_prize_message && history_size == MAX_HISTORY) {
-            printf("You have typed %d commands. You unlocked a prize. Type claim to redeem it.\n", MAX_HISTORY);
-            displayed_prize_message = true;
+        if (!displayed_prize_message && history_size >= 25) {
+            printf("You have typed 25 commands. You unlocked a prize. Type claim to redeem it.\n");
         }
         print_prompt(input);
         fflush(stdout);
@@ -196,7 +195,7 @@ int main() {
         }
 
         if (strcmp(args[0], "history") == 0) {
-            int history_display_size = history_size > 15 ? 15 : history_size;
+            int history_display_size = history_size > 10 ? 10 : history_size;
             for (int i = history_display_size - 1; i > 0; i--) {
                 printf("$ %s\n", history[i]);
             }
@@ -225,12 +224,33 @@ int main() {
         }
 
         if (strcmp(args[0], "claim") == 0) {
-            if (history_size < MAX_HISTORY)
+            if (history_size < 25)
                 printf("No prize yet.\n");
-            else if (history_size == MAX_HISTORY) {
+            else if (history_size >= 25) {
                 printf("Here's your prize.\n");
                 sleep(1);
                 system("open 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'");
+                displayed_prize_message = true;
+
+                const char* song=
+                    "We're no strangers to love\n"
+                    "You know the rules and so do I\n"
+                    "A full commitment's what I'm thinking of\n"
+                    "You wouldn't get this from any other guy\n"
+                    "I just wanna tell you how I'm feeling\n"
+                    "Gotta make you understand\n"
+                    "Never gonna give you up\n"
+                    "Never gonna let you down\n"
+                    "Never gonna run around and desert you\n"
+                    "Never gonna make you cry\n"
+                    "Never gonna say goodbye\n"
+                    "Never gonna tell a lie and hurt you\n";
+                while (*song) {
+                    putchar(*song++);
+                    fflush(stdout);
+                    usleep(30000);
+                }
+
             }
             continue;
         }
